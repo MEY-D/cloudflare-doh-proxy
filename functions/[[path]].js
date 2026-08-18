@@ -1183,7 +1183,7 @@ function getHomePage(requestUrl) {
             <div class="usage-item">
                 <strong>🍎 iOS, iPadOS و macOS:</strong>
                 برای استفاده در دستگاه‌های اپل، کافی است پروفایل شخصی خود را دانلود و نصب کنید:<br><br>
-                <a href="${appleProfileUrl}" class="download-btn">🍎 دانلود پروفایل iOS/macOS</a>
+                <a href="${appleProfileUrl}" class="download-btn" onclick="trackAppleDownload()">🍎 دانلود پروفایل iOS/macOS</a>
                 <br><br>
                 <strong>نحوه نصب:</strong><br>
                 • <strong>iOS/iPadOS:</strong> فایل را با Safari دانلود کنید → Settings → General → VPN, DNS & Device Management → Downloaded Profile → Install<br>
@@ -1313,19 +1313,20 @@ function getHomePage(requestUrl) {
                 navigator.clipboard.writeText(text).then(() => {
                     btn.classList.add('copied');
                     btn.innerHTML = '✓ کپی شد!';
+                    trackCopyEvent(elementId, 'clipboard_api');
                     setTimeout(() => {
                         btn.classList.remove('copied');
                         btn.innerHTML = originalHTML;
                     }, 2000);
                 }).catch(() => {
-                    fallbackCopy(text, btn, originalHTML);
+                    fallbackCopy(text, btn, originalHTML, elementId);
                 });
             } else {
-                fallbackCopy(text, btn, originalHTML);
+                fallbackCopy(text, btn, originalHTML, elementId);
             }
         }
         
-        function fallbackCopy(text, btn, originalHTML) {
+        function fallbackCopy(text, btn, originalHTML, elementId) {
             const textArea = document.createElement('textarea');
             textArea.value = text;
             textArea.style.position = 'fixed';
@@ -1337,6 +1338,7 @@ function getHomePage(requestUrl) {
                 document.execCommand('copy');
                 btn.classList.add('copied');
                 btn.innerHTML = '✓ کپی شد!';
+                trackCopyEvent(elementId, 'exec_command');
                 setTimeout(() => {
                     btn.classList.remove('copied');
                     btn.innerHTML = originalHTML;
@@ -1348,6 +1350,31 @@ function getHomePage(requestUrl) {
                 }, 2000);
             }
             document.body.removeChild(textArea);
+        }
+
+        function trackCopyEvent(elementId, copyMethod) {
+            if (typeof pendo !== 'undefined') {
+                var eventName = elementId === 'xrayConfig' ? 'xray_config_copied' : 'doh_url_copied';
+                var props = {
+                    copy_method: copyMethod,
+                    copy_success: true,
+                    worker_hostname: '${workerHostname}'
+                };
+                if (elementId === 'xrayConfig') {
+                    props.config_type = 'xray_json';
+                }
+                pendo.track(eventName, props);
+            }
+        }
+
+        function trackAppleDownload() {
+            if (typeof pendo !== 'undefined') {
+                pendo.track('apple_profile_downloaded', {
+                    worker_hostname: '${workerHostname}',
+                    profile_filename: 'ultimate-doh-proxy-${workerHostname}.mobileconfig',
+                    target_platform: 'apple_ios_macos'
+                });
+            }
         }
     </script>
 </body>
