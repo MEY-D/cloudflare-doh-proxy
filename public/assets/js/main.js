@@ -1,5 +1,11 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('Cloudflare DoH Proxy - GitHub Pages');
+
+    pendo.initialize({
+        visitor: {
+            id: ''
+        }
+    });
     
     const cards = document.querySelectorAll('.card');
     cards.forEach((card, index) => {
